@@ -12,7 +12,7 @@
 | 2 | `manifest/project.json` | **唯一机器可读规格**：硬件、版本、kext 顺序与哈希、config 不变量、后置设置、验收快照、检查点命令 |
 | 3 | `RUNBOOK.md` | **线性步骤 S0–S11**：每步的目标 / 命令 / 通过标准 / 失败分支 |
 | 4 | `docs/04-常见问题排查.md` | 任何 FAIL 时先查这里（Q1–Q17） |
-| 5 | 按需 | `docs/01` 硬件与兼容性、`docs/02` 从零安装细节、`docs/03` 驱动修复原理与改法、`docs/05` 维护升级、`docs/06` 资源链接、`config-history/README.md` 历史 config 演进 |
+| 5 | 按需 | `docs/01` 硬件与兼容性、`docs/02` 从零安装细节、`docs/03` 驱动修复原理与改法、`docs/05` 维护升级、`docs/06` 资源链接、`docs/07` 内置 IR 红外摄像头调用（自包含，仅读它即可实现取流/补光）、`config-history/README.md` 历史 config 演进 |
 
 **不要凭记忆或猜测操作**：任何参数（boot-args、NVRAM 键、kext 顺序、pmset 值、defaults 键）以 `manifest/project.json` 和 `EFI/OC/config.plist` 为准；两者不一致时以 `bash scripts/verify-efi.sh --json` 的 `manifest:consistency` 结果为准并提醒用户。
 
@@ -69,6 +69,7 @@ config-history/            ← 每个修复阶段的 config 快照（先读 conf
 docs/
   01-硬件与兼容性.md  02-从零安装步骤.md  03-驱动与修复记录.md
   04-常见问题排查.md  05-维护与升级.md    06-资源清单与致谢.md
+  07-IR红外摄像头使用指南.md（自包含：IR 流 / 补光灯 / 参考代码）
 resources/                 ← DVMT 工具包 zip、SimpleHDA/IntelSSTDMIC/daliansky 原始说明（只读参考）
 scripts/
   self-test.sh             ← 仓库自检（语法/JSON/校验和/EFI/敏感信息）

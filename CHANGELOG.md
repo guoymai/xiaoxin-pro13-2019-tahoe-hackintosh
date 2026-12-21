@@ -1,5 +1,14 @@
 # Changelog / 适配过程记录
 
+## 2026-12-22 · v1.1.3 — 新增内置 IR 红外摄像头自包含使用指南
+
+- 新增 **`docs/07-IR红外摄像头使用指南.md`**：只读这一篇即可复现内置 IR 摄像头取流与补光控制。
+  - 硬件：`Integrated Camera`（Chicony，VID `0x04F2` / PID `0xB67C`），4 个 interface；IR VideoStreaming 为 interface 3（`libusb` 可 claim，无需 kext、SIP 可开、无需 root）。
+  - 视频：UVC 1.5，端点 `0x82` / alt 5，640×360 8-bit 灰度，15/30fps，230,400 字节/帧；含 UVC 负载头与 EOF 解析。
+  - 控制：VS Probe/Commit 为 **48 字节**；`wValue=CS<<8`、`wIndex=(entityID<<8)|iface`；MS XU unit 10（CS `0x06` FaceAuth）D1 交替补光 payload `01 03 02 00 00 00 00 00 00`，IR Torch CS `0x0A` 本机不支持。
+  - 采集：4 路异步等时传输 ×128 包连续排队避免丢帧；附最小完整 C 参考代码与亮/暗帧筛选方法，以及恢复 D0 的收尾步骤。
+- `README.md`、`AGENTS.md`、`manifest/project.json`（version `1.1.3`，`docs.ir_camera`）同步索引。
+
 ## 2026-12-22 · v1.1.2 — 许可证更正为 MITNC-1.0（MIT + NO CLAUDE License）
 
 - 更正 v1.1.1 的误解：**MITNC** 指的是 2026-12-19 由 The Shop 发布的 **MIT + NO CLAUDE License（MITNC-1.0）**，不是 "MIT Non-Commercial"。

@@ -39,6 +39,7 @@
 | 电池电量 / 自适应亮度 | ✅ | SMCBatteryManager + SMCLightSensor + ECEnabler |
 | 睡眠 / 唤醒 | ✅ | 一组 `pmset` 参数 + daliansky ACPI 补丁 |
 | 睡眠唤醒后 Wi‑Fi | ⚠️ 约 15 秒自动重连 | 可把"自动加入热点"改"永不"缓解（见文档 03 §5） |
+| 内置 RGB / IR 摄像头 | ✅ RGB 系统直驱；IR 需用户态取流 | IR 为 USB 复合设备第二个 UVC 功能，用 libusb + MS XU 补光，见 [`docs/07`](docs/07-IR红外摄像头使用指南.md) |
 | 读卡器 / 指纹 | ❌ 无解 | 硬件无 macOS 驱动 |
 | AirDrop / 接力 / 通用控制 | ❌ 不可用 | itlwm 不支持 AWDL |
 | MX250 独显 | ❌ 已屏蔽 | 无 macOS 驱动，屏蔽后更省电稳定 |
@@ -71,7 +72,8 @@
 │   ├── 03-驱动与修复记录.md     # 声音/蓝牙/麦克风/睡眠/Wi‑Fi 重连/触控板/去跑码/直接启动 的具体改法
 │   ├── 04-常见问题排查.md       # Q1–Q17：卡码、黑屏、空格键、拔 U 盘报错、无声音、ESP 挂载失败等
 │   ├── 05-维护与升级.md         # 更新系统、更新 OC/kext、备份与回滚
-│   └── 06-资源清单与致谢.md     # 所有 kext 版本、下载链接、参考文档
+│   ├── 06-资源清单与致谢.md     # 所有 kext 版本、下载链接、参考文档
+│   └── 07-IR红外摄像头使用指南.md # 自包含：libusb 取 IR 流 + MS XU 补光灯控制 + 参考代码
 ├── resources/
 │   ├── 小新PRO13修改DVMT工具包.zip      # InsydeH2OUVE + DVMT-set.CMD + 图文说明（Windows 下用）
 │   ├── SimpleHDA-README.md / SimpleHDA-NOTICE.md
