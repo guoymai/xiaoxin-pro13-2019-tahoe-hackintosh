@@ -3,6 +3,9 @@
 > 一套**已实机验证可用**的 OpenCore 1.0.8 EFI、从零安装教程、逐项驱动修复记录与维护脚本。
 > 验证日期：2026-12-22 · 系统版本：macOS 26.7.4 (25G429) · 机型：`MacBookPro16,2`
 
+> **给 AI Agent**：请先读 [`AGENTS.md`](AGENTS.md) → [`manifest/project.json`](manifest/project.json) → [`RUNBOOK.md`](RUNBOOK.md)。
+> **给人类**：想直接照做看 [`RUNBOOK.md`](RUNBOOK.md)；想了解原理看 [`docs/`](docs/)；想一键检查运行 `bash scripts/self-test.sh`。
+
 ## 适用配置（必须与下表一致或高度接近）
 
 | 部件 | 本机配置 | 说明 |
@@ -10,7 +13,7 @@
 | 机型 | 联想小新 Pro 13 2019（IML） | 14 寸 IML 系列基本通用 |
 | CPU | Intel Core i5-10210U | Comet Lake-U，4 核 8 线程 |
 | 核显 | Intel UHD 620 | 需把 **DVMT Pre-Allocated 改为 64MB** |
-| 独显 | MX250 | 已用 `SSDT-NDGP_OFF-AOAC` 屏蔽 |
+| 独显 | MX250 | 已用 `SSDT-NDGP_OFF-AOAC` 屏蔽（无 macOS 驱动） |
 | 内存 | 16 GB 板载 | — |
 | 屏幕 | 13.3" 2560×1600 | — |
 | 硬盘 | 忆联 UMIS RPITJ512PED2OWX 512G | NVMe，纯 APFS 单系统 |
@@ -18,7 +21,7 @@
 | 声卡 | Realtek ALC257 + Intel cAVS/SST (PDM DMIC) | 扬声器/耳机与内置麦克风分别需要两个扩展 |
 | BIOS | Insyde UEFI | Secure Boot 关、USB Boot 开、Fast Boot 关 |
 
-> **不适合**：2020 款（i5-10210U 以外的 CPU 型号、带雷电 3 的版本可能略有差异）、MacBook 外的其他机型。CPU 或声卡不同时请先对比硬件再使用。
+> **不适合**：CPU 或声卡不同的其他机型（2020 款带雷电 3 等需先对比硬件）。请先读 `docs/01-硬件与兼容性.md`。
 
 ## 当前功能状态（全部实机确认）
 
@@ -33,7 +36,7 @@
 | 键盘 / 背光 / 快捷键 | ✅ | VoodooPS2Controller 2.3.7 + BrightnessKeys |
 | 电池电量 / 自适应亮度 | ✅ | SMCBatteryManager + SMCLightSensor + ECEnabler |
 | 睡眠 / 唤醒 | ✅ | 一组 `pmset` 参数 + daliansky ACPI 补丁 |
-| 合盖 / 声卡/USB 唤醒 | ⚠️ 基本可用 | 唤醒后 Wi‑Fi 约 15 秒自动重连（见文档 03） |
+| 睡眠唤醒后 Wi‑Fi | ⚠️ 约 15 秒自动重连 | 可把"自动加入热点"改"永不"缓解（见文档 03 §5） |
 | 读卡器 / 指纹 | ❌ 无解 | 硬件无 macOS 驱动 |
 | AirDrop / 接力 / 通用控制 | ❌ 不可用 | itlwm 不支持 AWDL |
 | MX250 独显 | ❌ 已屏蔽 | 无 macOS 驱动，屏蔽后更省电稳定 |
@@ -43,6 +46,13 @@
 
 ```
 .
+├── AGENTS.md                   # ★ AI Agent 入口：规则、路线、检查点命令
+├── RUNBOOK.md                  # ★ 线性步骤手册 S0–S11（每步含通过标准/失败分支）
+├── README.md                   # 本文件（人类入口）
+├── CHANGELOG.md                # 2026-12-22 适配全过程时间线
+├── manifest/
+│   ├── project.json            # 机器可读规格：硬件/版本/kext 顺序与哈希/config 不变量/后置设置/验收快照
+│   └── SHA256SUMS              # EFI/ + resources/ 553 个文件的 SHA-256 校验清单
 ├── EFI/                        # 可直接使用的 OpenCore 1.0.8 EFI（已脱敏三码）
 │   ├── BOOT/BOOTx64.efi
 │   └── OC/
@@ -51,57 +61,66 @@
 │       ├── Drivers/            # OpenHfsPlus、OpenRuntime、OpenCanopy、ResetNvramEntry、ToggleSipEntry
 │       ├── Kexts/              # 20 个 kext bundle（VoodooI2C/VoodooPS2 的 PlugIns 在各自包内）
 │       ├── Resources/          # OpenCanopy 主题（Acidanthera/Own 等）
-│       ├── Tools/OpenShell.efi
-├── config-history/             # 本次适配每个修复阶段的 config 备份（已脱敏，可对比每次改了什么）
+│       └── Tools/OpenShell.efi
+├── config-history/             # 每个修复阶段的 config 快照 + README.md（已脱敏，可 diff）
 ├── docs/
-│   ├── 01-硬件与兼容性.md       # 硬件明细与各部件兼容性结论、死路
+│   ├── 01-硬件与兼容性.md       # 硬件明细、各部件兼容性结论、死路
 │   ├── 02-从零安装步骤.md       # BIOS → DVMT → 做 U 盘 → 恢复安装 → EFI 写入内置盘
-│   ├── 03-驱动与修复记录.md     # 声音/蓝牙/麦克风/睡眠/Wi-Fi 重连/触控板/去跑码/直接启动 的具体改法
-│   ├── 04-常见问题排查.md       # 卡码、黑屏、空格键、拔 U 盘报错、无声音、ESP 挂载失败等
+│   ├── 03-驱动与修复记录.md     # 声音/蓝牙/麦克风/睡眠/Wi‑Fi 重连/触控板/去跑码/直接启动 的具体改法
+│   ├── 04-常见问题排查.md       # Q1–Q17：卡码、黑屏、空格键、拔 U 盘报错、无声音、ESP 挂载失败等
 │   ├── 05-维护与升级.md         # 更新系统、更新 OC/kext、备份与回滚
 │   └── 06-资源清单与致谢.md     # 所有 kext 版本、下载链接、参考文档
 ├── resources/
 │   ├── 小新PRO13修改DVMT工具包.zip      # InsydeH2OUVE + DVMT-set.CMD + 图文说明（Windows 下用）
-│   ├── SimpleHDA-README.md / NOTICE.md
+│   ├── SimpleHDA-README.md / SimpleHDA-NOTICE.md
 │   ├── IntelSSTDMIC-README.md / IntelSSTDMIC-XIAOXIN-PRO13.md
 │   └── daliansky-XiaoXinPro13-README.md
-├── scripts/
-│   ├── check-status.sh         # 一键体检：kext/显卡/声卡/蓝牙/麦克风/Wi-Fi/电池/睡眠设置
-│   ├── verify-efi.sh           # 校验仓库 EFI 完整性与 config 关键项（不用插 U 盘）
-│   ├── mount-efi.sh            # 挂载/卸载内置盘 EFI 分区（读写前先备份）
-│   ├── set-power.sh            # 应用本仓库的睡眠/休眠参数
-│   └── set-trackpad.sh         # 应用轻点来点按 + 三指拖移
-├── CHANGELOG.md                # 2026-12-22 适配全过程时间线
+├── scripts/                    # 全部支持 --json 输出（除功能性脚本）
+│   ├── self-test.sh            # 仓库自检：脚本语法/manifest/校验和/EFI/敏感信息
+│   ├── verify-efi.sh           # 校验仓库 EFI 完整性与 config 不变量、manifest 一致性
+│   ├── verify-checksums.sh     # 按 manifest/SHA256SUMS 校验
+│   ├── verify-usb.sh           # 校验做好的启动 U 盘（传入挂载点）
+│   ├── check-status.sh         # 目标 Mac 一键体检
+│   ├── mount-efi.sh            # 挂载/卸载内置盘 EFI 分区（mount|unmount|status）
+│   ├── set-power.sh            # 应用睡眠/休眠参数（需 root）
+│   ├── disable-auto-update.sh  # 关闭自动更新检查（需 root）
+│   ├── set-trackpad.sh         # 轻点来点按 + 三指拖移
+│   └── postinstall.sh          # 后置配置一键（普通用户运行，内部 sudo）
 └── LICENSE                     # 文档与脚本 MIT；EFI 内第三方组件遵循各自许可
 ```
 
 ## ⚠️ 使用前必读
 
-1. **三码已清空**：仓库里的 `config.plist` 已把 `SystemSerialNumber / MLB / SystemUUID / ROM` 替换为占位值。
-   用之前请用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 生成 `MacBookPro16,2` 的三码填入
-   `PlatformInfo → Generic`，或者直接用你自己的备份覆盖。**不要直接用占位三码登录 Apple 服务。**
+1. **三码已清空**：仓库里的 `config.plist`（以及 `config-history/*`）已把 `SystemSerialNumber / MLB / SystemUUID / ROM` 替换为占位值。
+   用之前请用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 生成 `MacBookPro16,2` 的三码填入 `PlatformInfo → Generic`，或者直接用你自己的备份覆盖。**不要直接用占位三码登录 Apple 服务。**
 2. **必须先改 DVMT**：原厂 DVMT Pre-Allocated = 32MB，安装时一定卡在 `KextLog: ... deferred rematching count 3`。
-   Windows 下运行 `resources/小新PRO13修改DVMT工具包.zip` 里的 `InsydeH2OUVE\DVMT-set.CMD`（详见文档 02）。
-   改完后 BIOS 常规界面看不到 DVMT 选项是正常的（隐藏项）。
+   Windows 下管理员运行 `resources/小新PRO13修改DVMT工具包.zip` 里的 `InsydeH2OUVE\DVMT-set.CMD`（详见 RUNBOOK S2 / 文档 02）。改完后 BIOS 常规界面看不到 DVMT 选项是正常的。
 3. **BIOS 三项设置**：`Secure Boot = Disabled`、`USB Boot = Enabled`、`Fast Boot = Disabled`。
 4. **Intel 已是末代**：macOS 27 (Golden Gate) 起仅支持 Apple Silicon，本机最高停在大版本 26 Tahoe。
-5. **安装需要约 15GB 下载**：恢复镜像是在线的，强烈建议接 5GHz Wi‑Fi 或 USB 有线网卡；2.4GHz 下会显示 2 小时以上的预计时间（实际是网络慢而非驱动慢）。
+5. **安装需要约 15GB 下载**：恢复镜像是在线的，强烈建议接 5GHz Wi‑Fi 或 USB 有线网卡；2.4GHz 下会显示 2 小时以上预计时间（实际是网络慢而非驱动慢）。
+6. **仓库 config 是 `ShowPicker=false`**：做安装 U 盘时把 U 盘那份 config 的 `ShowPicker` 临时改 `true`（或开机按住 `Esc` 调出选择器）。
 
 ## 快速开始
 
 ### 场景 A：同配置电脑全新安装
 
-1. 读完 `docs/02-从零安装步骤.md`，先改 BIOS 三项 + 刷 DVMT 64MB；
-2. 准备一个 ≥32GB U 盘：GPT / FAT32，拷入本仓库 `EFI/` 与 `com.apple.recovery.boot/`（恢复镜像用 macrecovery 获取，见文档 02）；
-3. U 盘启动 → 磁盘工具抹盘 → 安装 macOS Tahoe → 进桌面；
-4. 把 `EFI/` 拷到内置盘 ESP，拔掉 U 盘即可；
-5. 运行 `sudo bash scripts/set-power.sh`、`bash scripts/set-trackpad.sh`，再用 `bash scripts/check-status.sh` 体检。
+按 [`RUNBOOK.md`](RUNBOOK.md) **S0 → S8** 执行。精简版：
+1. `bash scripts/self-test.sh` 确认仓库完整；
+2. BIOS 三项 + Windows 下刷 DVMT 64MB（RUNBOOK S1–S2）；
+3. 做启动 U 盘（RUNBOOK S3，`bash scripts/verify-usb.sh <挂载点>` 校验）→ U 盘启动安装（S4）；
+4. 进桌面后 `bash scripts/check-status.sh` 体检（S5）→ 把 `EFI/` 写入内置盘 ESP 并填三码（S6）；
+5. `bash scripts/postinstall.sh` 做后置配置（S7）→ 按验收表逐项确认（S8）。
 
 ### 场景 B：已经装好系统，只是换/修 EFI
 
-1. `bash scripts/verify-efi.sh` 检查仓库 EFI 完整；
-2. `sudo bash scripts/mount-efi.sh mount` 挂载内置盘 EFI，**先备份原有 EFI**；
-3. 拷入 `EFI/`，按文档 05 校对 config（三码、boot-args、NVRAM 蓝牙键值）。
+按 `RUNBOOK.md` **S5 → S8**：`bash scripts/check-status.sh --json` → `sudo bash scripts/mount-efi.sh mount` 备份并替换 EFI → 填三码 → `bash scripts/postinstall.sh` 验收。
+
+### 场景 C：改仓库（文档 / config / 脚本）
+
+```bash
+bash scripts/self-test.sh          # 必须通过（含 SHA256 与 EFI 不变量）
+bash scripts/verify-efi.sh --json
+```
 
 ## 已验证可用 / 未验证
 

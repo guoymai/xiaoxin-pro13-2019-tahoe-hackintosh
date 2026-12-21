@@ -1,0 +1,721 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "xiaoxin-pro13-2019-tahoe-hackintosh",
+    "version": "1.1.0",
+    "repo_url": "https://github.com/guoymai/xiaoxin-pro13-2019-tahoe-hackintosh",
+    "verified_on": "2026-12-22",
+    "purpose": "联想小新 Pro 13 2019 (IML) 安装 macOS 26 Tahoe 的可复用 EFI、步骤手册、校验脚本与修复记录",
+    "entrypoints": {
+      "ai_agents": "AGENTS.md",
+      "step_by_step": "RUNBOOK.md",
+      "human_readme": "README.md",
+      "troubleshooting": "docs/04-常见问题排查.md",
+      "manifest": "manifest/project.json",
+      "checksums": "manifest/SHA256SUMS"
+    }
+  },
+  "hardware": {
+    "model": "联想小新 Pro 13 2019 (IML) 13.3\" 2560x1600",
+    "cpu": "Intel Core i5-10210U (Comet Lake-U, 4C/8T)",
+    "igpu": {
+      "name": "Intel UHD Graphics 620",
+      "device_id": "9b3e",
+      "ig_platform_id": "00009b3e"
+    },
+    "dgpu": {
+      "name": "NVIDIA GeForce MX250",
+      "supported": false,
+      "handling": "由 ACPI SSDT-NDGP_OFF-AOAC 屏蔽；macOS 无 NVIDIA 驱动"
+    },
+    "ram_gb": 16,
+    "storage": "UMIS RPITJ512PED2OWX 512GB NVMe",
+    "wifi": {
+      "name": "Intel Wi-Fi 6 AX201",
+      "driver": "AirportItlwm-Tahoe 2.4.0",
+      "limitations": [
+        "无 AWDL：AirDrop/接力/通用控制不可用",
+        "仅 WPA2 / WPA2+WPA3"
+      ]
+    },
+    "bluetooth": {
+      "name": "Intel AX201",
+      "driver": "IntelBluetoothFirmware 2.5.4 + IntelBTPatcher 2.5.4 + BlueToolFixup 2.7.2"
+    },
+    "audio": {
+      "codec": "Realtek ALC257",
+      "layout_id": 11,
+      "speaker_driver": "SimpleHDA 1.0.4 + AppleALC 1.9.8",
+      "mic_driver": "IntelSSTDMIC 1.0.8（内置 PDM DMIC 挂在 Intel cAVS/SST DSP 上）"
+    },
+    "trackpad": "I2C HID 精密触控板，VoodooI2C 2.9.1 + VoodooInput",
+    "not_supported": [
+      "读卡器",
+      "指纹",
+      "MX250 独显",
+      "AirDrop/接力/通用控制"
+    ]
+  },
+  "software": {
+    "target_os": "macOS 26.7.4 (25G429) Tahoe",
+    "architecture": "x86_64",
+    "max_macos_major": 26,
+    "note_intel_eol": "macOS 27 Golden Gate 起仅支持 Apple Silicon，不要升级到 27",
+    "opencore": "1.0.8 RELEASE",
+    "smbios": "MacBookPro16,2",
+    "sip_csr_active_config": "00000000",
+    "secure_boot_model": "Disabled"
+  },
+  "bios": {
+    "required_settings": {
+      "Secure Boot": "Disabled",
+      "USB Boot": "Enabled",
+      "Fast Boot": "Disabled",
+      "Boot Mode": "UEFI"
+    },
+    "dvmt": {
+      "required_value_mb": 64,
+      "default_value_mb": 32,
+      "variable": "SaSetup",
+      "offset": "0x107",
+      "from": "01",
+      "to": "02",
+      "tool_archive": "resources/小新PRO13修改DVMT工具包.zip",
+      "tool_entry_windows": "InsydeH2OUVE\\DVMT-set.CMD（管理员运行，Windows 下解压）",
+      "symptom_if_not_changed": "恢复系统卡在 KextLog: ... deferred rematching count 3",
+      "cannot_use": "macOS 26 上旧版内核 DVMT 补丁无效，必须改 BIOS 变量"
+    }
+  },
+  "recovery_image": {
+    "product": "140-93589",
+    "board_id": "Mac-E1008331FDC96864",
+    "files": {
+      "com.apple.recovery.boot/BaseSystem.dmg": 960530321,
+      "com.apple.recovery.boot/BaseSystem.chunklist": 3604
+    },
+    "note": "镜像约 916MB，不入仓；用 OpenCorePkg macrecovery.py 获取，断流时见 docs/02 §3.3"
+  },
+  "usb_layout": {
+    "partition_scheme": "GPT + 单 FAT32 分区",
+    "required_paths": [
+      "EFI/BOOT/BOOTx64.efi",
+      "EFI/OC/OpenCore.efi",
+      "EFI/OC/config.plist",
+      "com.apple.recovery.boot/BaseSystem.dmg",
+      "com.apple.recovery.boot/BaseSystem.chunklist"
+    ],
+    "verify_script": "bash scripts/verify-usb.sh <U盘挂载点>"
+  },
+  "efi": {
+    "path": "EFI",
+    "boot_file": "EFI/BOOT/BOOTx64.efi",
+    "opencore_efi": "EFI/OC/OpenCore.efi",
+    "config": "EFI/OC/config.plist",
+    "acpi": [
+      "SSDT-EC.aml",
+      "SSDT-RTC_Y-AWAC_N.aml",
+      "SSDT-OCPublic-Merge.aml",
+      "SSDT-PLUG-_SB.PR00.aml",
+      "SSDT-PNLF-CFL.aml",
+      "SSDT-SBUS.aml",
+      "SSDT-PMCR.aml",
+      "SSDT-DeepIdle.aml",
+      "SSDT-OCI2C-TPXX-lenovoPRO13.aml",
+      "SSDT-I2CxConf.aml",
+      "SSDT-NDGP_OFF-AOAC.aml",
+      "SSDT-RMCF-PS2Map-LenovoPRO13.aml",
+      "SSDT-PCI0.LPCB-Wake-AOAC.aml",
+      "SSDT-GPRW.aml",
+      "SSDT-ACPI-USB-XHUB-PRO13.aml",
+      "SSDT-BAT_BST-fix.aml"
+    ],
+    "drivers": [
+      "OpenHfsPlus.efi",
+      "OpenRuntime.efi",
+      "OpenCanopy.efi",
+      "ResetNvramEntry.efi",
+      "ToggleSipEntry.efi"
+    ],
+    "tools": [
+      "OpenShell.efi"
+    ],
+    "resources_theme": "Acidanthera\\Own",
+    "kexts": [
+      {
+        "order": 0,
+        "bundle_path": "Lilu.kext",
+        "identifier": "as.vit9696.Lilu",
+        "version": "1.7.2",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/Lilu",
+        "executable_sha256": "ff98508b40a1eb5fb477029db8886412520f8e39965279ea331c99e3d2e3b274",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/Lilu/releases",
+        "purpose": "内核补丁框架，必须排在 Kernel.Add 第 1 位",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 1,
+        "bundle_path": "SimpleHDA.kext",
+        "identifier": "cn.laobamac.SimpleHDA",
+        "version": "1.0.4",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/SimpleHDA",
+        "executable_sha256": "9c8a67de53bf56f80c01108ee07f9d1515cfc312b0c45cd64137924a18172b84",
+        "min_kernel": "25.0.0",
+        "max_kernel": null,
+        "source": "https://github.com/laobamac/SimpleHDA/releases/tag/v1.0.4-alpha",
+        "purpose": "Tahoe 无 AppleHDA 时的音频 HAL（声音输出必需），必须紧跟 Lilu，MinKernel=25.0.0",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 2,
+        "bundle_path": "IntelSSTDMIC.kext",
+        "identifier": "com.labrouss.IntelSSTDMIC",
+        "version": "1.0.8",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/IntelSSTDMIC",
+        "executable_sha256": "36c258041c844e1122d6e5fb0d62e461950a0e908388857e8ec759e6f3d64789",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/qqaoshi888/IntelSSTDMIC/releases/tag/1.0.8",
+        "purpose": "内置 PDM 麦克风（Intel cAVS/SST DSP），排在 SimpleHDA 之后",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 3,
+        "bundle_path": "VirtualSMC.kext",
+        "identifier": "as.vit9696.VirtualSMC",
+        "version": "1.3.8",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/VirtualSMC",
+        "executable_sha256": "b55cd581b0127fe1a0ac050a69129ba5012b4547f6a9d1abfa3ad41849a2a246",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/VirtualSMC/releases",
+        "purpose": "SMC 模拟",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 4,
+        "bundle_path": "WhateverGreen.kext",
+        "identifier": "as.vit9696.WhateverGreen",
+        "version": "1.7.1",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/WhateverGreen",
+        "executable_sha256": "17944705056d6d929661da2b60dd859e753228aad3ea96a3e8d0d803bc30bd45",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/WhateverGreen/releases",
+        "purpose": "核显/背光",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 5,
+        "bundle_path": "RestrictEvents.kext",
+        "identifier": "as.vit9696.RestrictEvents",
+        "version": "1.1.6",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/RestrictEvents",
+        "executable_sha256": "16979236f272c0500913882e5347e38d5bad1841ea619fe5a0311e9f768aea4e",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/RestrictEvents/releases",
+        "purpose": "机型限制绕过与系统更新提示修复（revpatch=sbvmm）",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 6,
+        "bundle_path": "SMCBatteryManager.kext",
+        "identifier": "ru.usrsse2.SMCBatteryManager",
+        "version": "1.3.8",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/SMCBatteryManager",
+        "executable_sha256": "2f0b3525cd85e803b8247ff959f16e3f434d3b8126328e11086b9c0bfddf9216",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/VirtualSMC/releases",
+        "purpose": "电池电量",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 7,
+        "bundle_path": "SMCLightSensor.kext",
+        "identifier": "ru.usrsse2.SMCLightSensor",
+        "version": "1.3.8",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/SMCLightSensor",
+        "executable_sha256": "7e79a2a4cff8a7489bc7ecbde7b64488c1adddd3598647fb5200b03fd9722f07",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/VirtualSMC/releases",
+        "purpose": "环境光/自适应亮度",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 8,
+        "bundle_path": "SMCProcessor.kext",
+        "identifier": "as.vit9696.SMCProcessor",
+        "version": "1.3.8",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/SMCProcessor",
+        "executable_sha256": "87b0c5497af7a4397180e351073ba047ff2683be95768f1f231589683e4edebe",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/VirtualSMC/releases",
+        "purpose": "CPU 传感器",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 9,
+        "bundle_path": "AppleALC.kext",
+        "identifier": "as.vit9696.AppleALC",
+        "version": "1.9.8",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/AppleALC",
+        "executable_sha256": "690b96189491b9d6f64aa552da6684714d80ade4ad4ec9027251c3257a2d16e8",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/AppleALC/releases",
+        "purpose": "ALC257 声卡编解码（配 alcid=11）",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 10,
+        "bundle_path": "IntelBluetoothFirmware.kext",
+        "identifier": "com.zxystd.IntelBluetoothFirmware",
+        "version": "2.5.4",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/IntelBluetoothFirmware",
+        "executable_sha256": "1c6c82a4cff1eab860e3af87584f3b42ab5924444b251aab1e41d2557228c1a4",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/OpenIntelWireless/IntelBluetoothFirmware/releases",
+        "purpose": "AX201 蓝牙固件",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 11,
+        "bundle_path": "IntelBTPatcher.kext",
+        "identifier": "com.zxystd.IntelBTPatcher",
+        "version": "2.5.4",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/IntelBTPatcher",
+        "executable_sha256": "5df17e5d155b3c75e71bae9a454d3a9d1b0d70ee7f311133adeb0c9be11646e4",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/OpenIntelWireless/IntelBluetoothFirmware/releases",
+        "purpose": "Intel 蓝牙补丁",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 12,
+        "bundle_path": "BlueToolFixup.kext",
+        "identifier": "as.acidanthera.BlueToolFixup",
+        "version": "2.7.2",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/BlueToolFixup",
+        "executable_sha256": "f3244382a43866138ff449b14f1e54fb069ad3e4b14cbc753858650efdbbce52",
+        "min_kernel": "21.0.0",
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/BrcmPatchRAM/releases",
+        "purpose": "蓝牙补丁，MinKernel=21.0.0",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 13,
+        "bundle_path": "VoodooI2C.kext/Contents/PlugIns/VoodooI2CServices.kext",
+        "identifier": "com.alexandred.VoodooI2CServices",
+        "version": "1",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/VoodooI2CServices",
+        "executable_sha256": "20c1544ab48ea9fdfb3498436e23d76f11d309d5adcdc8a4da35f8e4be7945f5",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/VoodooI2C/VoodooI2C/releases",
+        "purpose": "VoodooI2C 的插件（VoodooI2CServices / VoodooGPIO / VoodooInput），随 VoodooI2C 2.9.1 发布"
+      },
+      {
+        "order": 14,
+        "bundle_path": "VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext",
+        "identifier": "org.coolstar.VoodooGPIO",
+        "version": "1.1",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/VoodooGPIO",
+        "executable_sha256": "4fabb5f4704f62956931abc84ea8248202d0a4a44546c7062a9e6665aa8423da",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/VoodooI2C/VoodooI2C/releases",
+        "purpose": "VoodooI2C 的插件（VoodooI2CServices / VoodooGPIO / VoodooInput），随 VoodooI2C 2.9.1 发布"
+      },
+      {
+        "order": 15,
+        "bundle_path": "VoodooI2C.kext/Contents/PlugIns/VoodooInput.kext",
+        "identifier": "me.kishorprins.VoodooInput",
+        "version": "1.1.6",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/VoodooInput",
+        "executable_sha256": "fbdd452f575139cd32c56a4b059b794be884262fb8e335d469dd4bfe4004853f",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/VoodooI2C/VoodooI2C/releases",
+        "purpose": "VoodooI2C 的插件（VoodooI2CServices / VoodooGPIO / VoodooInput），随 VoodooI2C 2.9.1 发布"
+      },
+      {
+        "order": 16,
+        "bundle_path": "VoodooI2C.kext",
+        "identifier": "com.alexandred.VoodooI2C",
+        "version": "2.9.1",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/VoodooI2C",
+        "executable_sha256": "78213b539c31a158bd3fce3fea7bf0da8380c442a94f2b13ddd91d43717c9037",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/VoodooI2C/VoodooI2C/releases",
+        "purpose": "I2C 触控板主驱动",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 17,
+        "bundle_path": "VoodooI2CHID.kext",
+        "identifier": "com.alexandred.VoodooI2CHID",
+        "version": "1",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/VoodooI2CHID",
+        "executable_sha256": "65975f7018ef10e2f058f46492f52fe49a5e5e2680dc7cf66af12b167f1d7f0a",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/VoodooI2C/VoodooI2C/releases",
+        "purpose": "I2C HID 触控板",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 18,
+        "bundle_path": "VoodooPS2Controller.kext",
+        "identifier": "as.acidanthera.voodoo.driver.PS2Controller",
+        "version": "2.3.7",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/VoodooPS2Controller",
+        "executable_sha256": "f78d6bf95fb403eccdebf3590015606d5ce4ea73bb78c3f1f20f03ce037b4e24",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/VoodooPS2/releases",
+        "purpose": "PS/2 键盘",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 19,
+        "bundle_path": "VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Keyboard.kext",
+        "identifier": "as.acidanthera.voodoo.driver.PS2Keyboard",
+        "version": "2.3.7",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/VoodooPS2Keyboard",
+        "executable_sha256": "b55758219af1b12b1c0e5e116ff1ee65dc5d8484086e5231103c242a5858a1e5",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/VoodooPS2/releases",
+        "purpose": "VoodooPS2Controller 2.3.7 内置键盘插件"
+      },
+      {
+        "order": 20,
+        "bundle_path": "BrightnessKeys.kext",
+        "identifier": "as.acidanthera.BrightnessKeys",
+        "version": "1.0.3",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/BrightnessKeys",
+        "executable_sha256": "74c5cbc2dbeba0aec76f53582c350d7d2b42dc93f23a81884f288805c7add662",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/BrightnessKeys/releases",
+        "purpose": "亮度快捷键",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 21,
+        "bundle_path": "ECEnabler.kext",
+        "identifier": "com.1Revenger1.ECEnabler",
+        "version": "1.0.6",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/ECEnabler",
+        "executable_sha256": "af2a3a6790a37f5ba71fbeaebc4e4e0d4f44cbbd6966089f0a8f7a454175213a",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/1Revenger1/ECEnabler/releases",
+        "purpose": "电池 EC 字段读取",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 22,
+        "bundle_path": "HibernationFixup.kext",
+        "identifier": "as.lvs1974.HibernationFixup",
+        "version": "1.5.4",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/HibernationFixup",
+        "executable_sha256": "b188829df4a24da1122e843bc1c7442681742bb42a34120226d692dbd4294630",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/acidanthera/HibernationFixup/releases",
+        "purpose": "休眠/唤醒修复",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      },
+      {
+        "order": 23,
+        "bundle_path": "AirportItlwm-Tahoe.kext",
+        "identifier": "com.zxystd.AirportItlwm",
+        "version": "2.4.0",
+        "enabled": true,
+        "executable_path": "Contents/MacOS/AirportItlwm",
+        "executable_sha256": "34e757cd087673e341f070a7af801db947d8607269b2862f5933bbf81836b06c",
+        "min_kernel": null,
+        "max_kernel": null,
+        "source": "https://github.com/laobamac/itlwm/releases",
+        "purpose": "AX201 Wi-Fi（原生界面），Tahoe 专用 alpha 分支",
+        "bundle_sha256_note": "executable_sha256 为 Contents/MacOS 下主二进制；完整文件哈希见 manifest/SHA256SUMS"
+      }
+    ]
+  },
+  "config_invariants": {
+    "boot_args": [
+      "alcid=11",
+      "igfxrpsc=1",
+      "-igfxblr",
+      "hbfx-ahbm=7",
+      "hbfx-patch-pci=XHC",
+      "-ibtcompatbeta",
+      "revpatch=sbvmm",
+      "-btlfxallowanyaddr",
+      "-sstdmiclayout=5"
+    ],
+    "boot_args_required": [
+      "alcid=11",
+      "-btlfxallowanyaddr",
+      "-sstdmiclayout=5"
+    ],
+    "boot_args_forbidden": [
+      "-v",
+      "debug=0x100"
+    ],
+    "kernel_add_first_three": [
+      "Lilu.kext",
+      "SimpleHDA.kext",
+      "IntelSSTDMIC.kext"
+    ],
+    "kernel_add_enabled_count": 24,
+    "kernel_quirks_required": {
+      "CustomSMBIOSGuid": true,
+      "DisableLinkeditJettison": true
+    },
+    "nvram_7C436110_Add_keys": {
+      "#INFO (prev-lang:kbd)": "en:252 (ABC), set 656e3a323532",
+      "ForceDisplayRotationInEFI": 0,
+      "SystemAudioVolume": "46",
+      "bluetoothExternalDongleFailed": "00",
+      "bluetoothInternalControllerInfo": "0000000000000000000000000000",
+      "boot-args": "alcid=11 igfxrpsc=1 -igfxblr hbfx-ahbm=7 hbfx-patch-pci=XHC -ibtcompatbeta revpatch=sbvmm -btlfxallowanyaddr -sstdmiclayout=5",
+      "csr-active-config": "00000000",
+      "prev-lang:kbd": "zh-Hans:252",
+      "run-efi-updater": "No"
+    },
+    "nvram_bluetooth_keys_must_be_data": {
+      "bluetoothExternalDongleFailed": "00",
+      "bluetoothInternalControllerInfo": "0000000000000000000000000000"
+    },
+    "nvram_7C436110_Delete_list": [
+      "boot-args",
+      "bluetoothExternalDongleFailed",
+      "bluetoothInternalControllerInfo"
+    ],
+    "misc_boot": {
+      "ShowPicker": false,
+      "Timeout": 0,
+      "PickerMode": "External",
+      "PickerVariant": "Acidanthera\\Own",
+      "HideAuxiliary": true
+    },
+    "misc_security": {
+      "SecureBootModel": "Disabled",
+      "DmgLoading": "Signed",
+      "Vault": "Optional",
+      "ScanPolicy": 0,
+      "LauncherOption": "Full"
+    },
+    "device_properties": {
+      "PciRoot(0x0)/Pci(0x1b,0x0)": {
+        "layout-id": "01000000"
+      },
+      "PciRoot(0x0)/Pci(0x2,0x0)": {
+        "AAPL,ig-platform-id": "00009b3e",
+        "device-id": "9b3e0000",
+        "dpcd-max-link-rate": "0a000000",
+        "enable-backlight-registers-fix": "01000000",
+        "enable-dpcd-max-link-rate-fix": "01000000",
+        "enable-hdmi20": "01000000",
+        "enable-lspcon-support": "01000000",
+        "enable-max-pixel-clock-override": "01000000",
+        "framebuffer-con1-busid": "01000000",
+        "framebuffer-con1-enable": "01000000",
+        "framebuffer-con1-has-lspcon": "01000000",
+        "framebuffer-con1-preferred-lspcon-mode": "01000000",
+        "framebuffer-con1-type": "00080000",
+        "framebuffer-patch-enable": "01000000",
+        "hda-gfx": "onboard-1"
+      }
+    },
+    "sensitive_fields_placeholder": {
+      "warning": "仓库中的 SMBIOS 三码是占位值，上机前必须用 GenSMBIOS 为 MacBookPro16,2 生成并填入 PlatformInfo→Generic，或恢复你自己的备份",
+      "SystemSerialNumber": "C02XXXXXXXXX",
+      "MLB": "C02XXXXXXXXXXXXXXX",
+      "SystemUUID": "00000000-0000-0000-0000-000000000000",
+      "ROM": "112233445566"
+    },
+    "direct_boot_behavior": "ShowPicker=false 时开机直接进 macOS；按住 Esc / Option(Alt) / 0 可调出 OpenCore 选择器；F12 仍是联想固件启动菜单（插 U 盘选 EFI USB Device）"
+  },
+  "postinstall": {
+    "command": "bash scripts/postinstall.sh",
+    "pmset": {
+      "global": {
+        "hibernatemode": 0,
+        "standby": 0,
+        "autopoweroff": 0,
+        "powernap": 0,
+        "proximitywake": 0,
+        "womp": 0,
+        "tcpkeepalive": 0,
+        "acwake": 0
+      },
+      "battery": {
+        "sleep": 10,
+        "displaysleep": 5
+      },
+      "ac": {
+        "sleep": 20,
+        "displaysleep": 10
+      },
+      "disksleep": 10
+    },
+    "trackpad_defaults": {
+      "domains": [
+        "com.apple.AppleMultitouchTrackpad",
+        "com.apple.driver.AppleBluetoothMultitouch.trackpad"
+      ],
+      "Clicking": true,
+      "TrackpadThreeFingerDrag": true,
+      "TrackpadThreeFingerHorizSwipeGesture": 0,
+      "TrackpadThreeFingerVertSwipeGesture": 0,
+      "Dragging": 0,
+      "DragLock": 0,
+      "note": "三指拖移=三指轻滑并保持不动拖动窗口；轻点=轻触即点击"
+    },
+    "software_update": {
+      "plist": "/Library/Preferences/com.apple.SoftwareUpdate",
+      "keys_false": [
+        "AutomaticCheckEnabled",
+        "AutomaticDownload",
+        "AutomaticallyInstallMacOSUpdates",
+        "CriticalUpdateInstall",
+        "ConfigDataInstall"
+      ],
+      "forbidden_command": "softwareupdate --schedule off（会把自动检查写回开启）"
+    },
+    "wifi_hotspot_manual": "系统设置→Wi-Fi→当前网络详细信息→自动加入热点→永不（缩短唤醒后 Wi-Fi 重连约 15s）"
+  },
+  "snapshot_on_success_expected": {
+    "kernel_kexts_loaded": [
+      "as.vit9696.Lilu",
+      "cn.laobamac.SimpleHDA",
+      "com.labrouss.IntelSSTDMIC",
+      "as.vit9696.VirtualSMC",
+      "as.vit9696.WhateverGreen",
+      "as.vit9696.AppleALC",
+      "com.1revenger1.ECEnabler",
+      "as.acidanthera.BlueToolFixup",
+      "com.zxystd.AirportItlwm"
+    ],
+    "display": {
+      "chipset_contains": "Intel HD Graphics",
+      "metal": "Metal 3",
+      "resolution": "2560 x 1600"
+    },
+    "audio": {
+      "default_output": "内建输出",
+      "default_input": "内建麦克风"
+    },
+    "mic_dsp": {
+      "DspAlive": "Yes",
+      "EngineClass": "CmlDspAudioEngine",
+      "LastError": "OK FW_READY"
+    },
+    "bluetooth": {
+      "State": "On",
+      "Chipset": "THIRD_PARTY_DONGLE",
+      "Firmware Version": "v8787 c8787"
+    },
+    "wifi": {
+      "phy_mode": "802.11ac",
+      "channel_contains": "5GHz"
+    },
+    "note": "实际值随环境变化（SSID/信道/电量），仅用于判断驱动是否工作"
+  },
+  "checkpoints": {
+    "repo_self_test": {
+      "cmd": "bash scripts/self-test.sh",
+      "expect_exit": 0
+    },
+    "efi_verify": {
+      "cmd": "bash scripts/verify-efi.sh --json",
+      "expect_exit": 0
+    },
+    "checksums": {
+      "cmd": "bash scripts/verify-checksums.sh",
+      "expect_exit": 0
+    },
+    "machine_status": {
+      "cmd": "bash scripts/check-status.sh --json",
+      "expect_exit": 0
+    },
+    "usb_verify": {
+      "cmd": "bash scripts/verify-usb.sh <mountpoint> --json",
+      "expect_exit": 0
+    }
+  },
+  "safety_rules": [
+    "改 config/kext/ESP 前必须先备份当前 EFI 或 config.plist",
+    "写入 ESP 后必须 sync、卸载重挂并 cmp/diff 校验",
+    "不要把真实三码、密码、token 写入仓库",
+    "不要调用 osascript with administrator privileges 反复提权（第二次会静默降权）",
+    "不要用 softwareupdate --schedule off",
+    "不要升级到 macOS 27",
+    "SimpleHDA 是 Tahoe alpha，更新 kext 前先确认支持当前系统版本"
+  ],
+  "known_issues": [
+    "睡眠唤醒后 Wi-Fi 约 15 秒自动重连（可改自动加入热点=永不缓解）",
+    "SimpleHDA 1.0.4 为 alpha，小版本系统更新后可能需要跟随更新",
+    "外接 HDMI/投屏未实测",
+    "系统更新未实测：升级前备份 EFI"
+  ],
+  "config_history": {
+    "path": "config-history",
+    "readme": "config-history/README.md"
+  },
+  "docs": {
+    "hardware": "docs/01-硬件与兼容性.md",
+    "install": "docs/02-从零安装步骤.md",
+    "fixes": "docs/03-驱动与修复记录.md",
+    "faq": "docs/04-常见问题排查.md",
+    "maintenance": "docs/05-维护与升级.md",
+    "resources": "docs/06-资源清单与致谢.md"
+  },
+  "scripts": {
+    "check-status.sh": "只读体检，支持 --json",
+    "verify-efi.sh": "校验仓库 EFI 完整性与 config 不变量，支持 --json",
+    "verify-checksums.sh": "校验 manifest/SHA256SUMS",
+    "verify-usb.sh": "校验制作好的启动 U 盘，支持 --json",
+    "mount-efi.sh": "挂载/卸载内置盘 ESP（mount|unmount|status）",
+    "set-power.sh": "应用 pmset 睡眠参数（需 root）",
+    "disable-auto-update.sh": "关闭自动更新检查（需 root）",
+    "set-trackpad.sh": "轻点来点按 + 三指拖移",
+    "postinstall.sh": "一键执行上述系统内后置设置 + 体检",
+    "self-test.sh": "仓库自检（语法/JSON/EFI/校验和/敏感信息）"
+  }
+}

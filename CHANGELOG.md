@@ -1,5 +1,20 @@
 # Changelog / 适配过程记录
 
+## 2026-12-22 · 仓库 v1.1.0 — Agent 友好化整理（面向 AI Agent 的可复现交付）
+
+- 新增 **`AGENTS.md`**：AI Agent 首要入口——先判断环境与状态、硬性规则、仓库地图、标准执行循环、关键事实速记。
+- 新增 **`RUNBOOK.md`**：线性步骤手册 **S0–S11**（安装前 S0–S4 / 首次进 macOS 后 S5–S8 / 维护 S9–S11），每步写明执行者（AUTO/MANUAL/HYBRID）、精确命令、通过标准与失败分支。
+- 新增 **`manifest/project.json`**：机器可读规格唯一来源——硬件、版本、BIOS/DVMT、恢复镜像、24 条 Kernel.Add 顺序与二进制 SHA-256、config 不变量、后置设置、验收快照、检查点命令、安全规则。
+- 新增 **`manifest/SHA256SUMS`**：`EFI/` 与 `resources/` 共 553 个文件的 SHA-256 清单。
+- 新增 **`config-history/README.md`**：按阶段（#0 基线 → #5 最终版）解释每份历史 config 的差异。
+- 脚本升级与新增（全部支持 `--json` 供程序解析）：
+  - `verify-efi.sh`：重写为带稳定 check id 的 JSON 输出，新增 manifest 一致性检查、`NVRAM.Delete`、quirks 检查。
+  - `check-status.sh`：重写，基于 `system_profiler -json` 输出结构化状态 + 15 项检查（平台/架构/boot-args/NVRAM/kext/显示/音频/麦克风 DSP/蓝牙/Wi-Fi/睡眠/触控板/自动更新/跑码）。
+  - `verify-checksums.sh`（新）、`verify-usb.sh`（新）、`disable-auto-update.sh`（新）、`postinstall.sh`（新，一键后置配置+体检）、`self-test.sh`（新，仓库自检）。
+- `README.md` 重构为人类入口并指向 AGENTS/RUNBOOK/manifest；`scripts/*` 执行权限统一为 755。
+- 实测校验：`scripts/self-test.sh` 通过（FAIL=0）；目标 Mac 上 `scripts/check-status.sh --json` 返回 `ok: true`（FAIL=0，WARN=0，15 项全 OK）。
+- 已知小修正：`check-status.sh` 睡眠检查只校验本机 `pmset -g custom` 实际暴露的键（`autopoweroff`/`acwake` 在本机不出现）；Tahoe 自动更新实际生效键包含 `AutomaticallyInstallMacOSUpdates`。
+
 ## 2026-12-22 · macOS 26.7.4 (25G429) · 联想小新 Pro 13 2019 (IML)
 
 按时间顺序记录从一台被抹空的机器到全部功能可用的完整过程。
