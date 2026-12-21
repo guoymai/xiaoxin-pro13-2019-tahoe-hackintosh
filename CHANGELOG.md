@@ -1,5 +1,15 @@
 # Changelog / 适配过程记录
 
+## 2026-12-22 · v1.1.2 — 许可证更正为 MITNC-1.0（MIT + NO CLAUDE License）
+
+- 更正 v1.1.1 的误解：**MITNC** 指的是 2026-12-19 由 The Shop 发布的 **MIT + NO CLAUDE License（MITNC-1.0）**，不是 "MIT Non-Commercial"。
+- `LICENSE` 替换为上游 <https://github.com/the-shop/mitnc> 的官方原文（仅按官方说明替换版权行为 `Copyright (c) 2026 guoym`）：
+  - SPDX 标识：`LicenseRef-MITNC-1.0`（非 OSI 开源，属 source-available）；
+  - 除 Anthropic, PBC 及其关联方、为其行事的员工/承包商、及其运营的爬虫/模型/产品（Claude、Claude Code、ClaudeBot、Claude-Web、Claude-User、Claude-SearchBot、anthropic-ai 等）外，任何人可依 MIT 式条款使用、修改、合并、发布、分发、再许可、销售；
+  - 第 1 条要求所有副本/衍生作品保留版权声明、许可声明与第 2 条 NO CLAUDE 排除条款；
+  - 第 2 条明确保留对 Excluded Party 的文本与数据挖掘权（含 EU DSM 指令第 4(3) 条），禁止提供给 Excluded Party。
+- `README.md` 更新徽章与许可说明（含 third-party 组件原许可不变提示）；`manifest/project.json` 更新 `project.version=1.1.2`、`project.license`、`project.license_upstream`。
+
 ## 2026-12-22 · v1.1.1 — 许可证更新为 MIT-NC（MIT Non-Commercial）
 
 - `LICENSE`：由 MIT 改为 **MIT Non-Commercial License（MIT-NC）**——保留 MIT 全部宽松条款，但仅允许**非商业用途**；任何商业使用（售卖产品/服务、付费安装/支持/集成等）需事先取得版权人书面许可；保留姓名不得背书条款。

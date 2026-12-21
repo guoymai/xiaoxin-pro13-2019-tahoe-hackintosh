@@ -2,6 +2,8 @@
 
 > 一套**已实机验证可用**的 OpenCore 1.0.8 EFI、从零安装教程、逐项驱动修复记录与维护脚本。
 > 验证日期：2026-12-22 · 系统版本：macOS 26.7.4 (25G429) · 机型：`MacBookPro16,2`
+>
+> [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE) 
 
 > **给 AI Agent**：请先读 [`AGENTS.md`](AGENTS.md) → [`manifest/project.json`](manifest/project.json) → [`RUNBOOK.md`](RUNBOOK.md)。
 > **给人类**：想直接照做看 [`RUNBOOK.md`](RUNBOOK.md)；想了解原理看 [`docs/`](docs/)；想一键检查运行 `bash scripts/self-test.sh`。
@@ -86,7 +88,7 @@
 │   ├── disable-auto-update.sh  # 关闭自动更新检查（需 root）
 │   ├── set-trackpad.sh         # 轻点来点按 + 三指拖移
 │   └── postinstall.sh          # 后置配置一键（普通用户运行，内部 sudo）
-└── LICENSE                     # MIT-NC（MIT 非商业许可）原创内容；EFI 内第三方组件遵循各自原许可
+└── LICENSE                     # MITNC-1.0（MIT + NO CLAUDE）；EFI 内第三方组件遵循各自原许可
 ```
 
 ## ⚠️ 使用前必读
@@ -129,4 +131,6 @@ bash scripts/verify-efi.sh --json
 
 ## 许可与致谢
 
-本仓库中的原创文档、脚本与配置以 **MIT Non-Commercial License（MIT-NC，仅限非商业使用）** 发布，详见 [`LICENSE`](LICENSE)；`EFI/` 内 OpenCore、Lilu、VirtualSMC、WhateverGreen、AppleALC、VoodooI2C、VoodooPS2、AirportItlwm、IntelBluetoothFirmware、SimpleHDA、IntelSSTDMIC 等均为各自作者的作品，遵循原项目许可，详见 `docs/06-资源清单与致谢.md`。
+本仓库中的原创文档、脚本、配置与 EFI 组装成果以 **MIT + NO CLAUDE License（MITNC-1.0，SPDX：`LicenseRef-MITNC-1.0`）** 发布——对 Anthropic, PBC 及其关联公司、为其行事的员工/承包商，以及 Claude、Claude Code、ClaudeBot 等由其运营的模型/爬虫/训练评估管线**不授予任何权利**；除此之外的任何人（个人、公司、科研机构等）均可依 MIT 式宽松条款自由使用、修改、分发乃至商用。许可证全文见 [`LICENSE`](LICENSE)，上游项目：<https://github.com/the-shop/mitnc>。
+
+> 注意：`EFI/` 内 OpenCore、Lilu、VirtualSMC、WhateverGreen、AppleALC、VoodooI2C、VoodooPS2、AirportItlwm、IntelBluetoothFirmware、SimpleHDA、IntelSSTDMIC、ACPI 表等第三方组件，以及 `resources/` 内原项目文档，是各自作者的作品，**仍遵循其原始许可**（BSD-3-Clause / GPL / MIT 等），本仓库的 MITNC-1.0 不会改变它们的授权条款，详见 `docs/06-资源清单与致谢.md`。
