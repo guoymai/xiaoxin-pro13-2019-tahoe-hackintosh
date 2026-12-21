@@ -1,0 +1,9 @@
+.DS_Store
+._*
+*.swp
+*~
+# 不要提交自己的真实三码备份或系统恢复镜像
+com.apple.recovery.boot/
+BaseSystem.dmg
+BaseSystem.chunklist
+my-config-backup/
