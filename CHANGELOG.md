@@ -1,5 +1,11 @@
 # Changelog / 适配过程记录
 
+## 2026-12-22 · v1.1.1 — 许可证更新为 MIT-NC（MIT Non-Commercial）
+
+- `LICENSE`：由 MIT 改为 **MIT Non-Commercial License（MIT-NC）**——保留 MIT 全部宽松条款，但仅允许**非商业用途**；任何商业使用（售卖产品/服务、付费安装/支持/集成等）需事先取得版权人书面许可；保留姓名不得背书条款。
+- 说明：MIT-NC 不是 SPDX 标准标识，本仓库按上述自定义 MIT + 非商业条款文本执行；`EFI/`、`resources/` 内第三方组件（OpenCore、各 kext、ACPI、原项目文档）**不改变原许可**（BSD-3-Clause / GPL / MIT 等）。
+- 同步更新 `README.md` 许可说明与 `manifest/project.json`（`project.version=1.1.1`、`project.license`）。
+
 ## 2026-12-22 · 仓库 v1.1.0 — Agent 友好化整理（面向 AI Agent 的可复现交付）
 
 - 新增 **`AGENTS.md`**：AI Agent 首要入口——先判断环境与状态、硬性规则、仓库地图、标准执行循环、关键事实速记。

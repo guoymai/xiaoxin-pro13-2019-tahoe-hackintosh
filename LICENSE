@@ -1,4 +1,4 @@
-MIT License
+MIT Non-Commercial License (MIT-NC)
 
 Copyright (c) 2026 guoym
 
@@ -6,11 +6,28 @@ Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+copies of the Software, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Non-Commercial Use Only.
+   The Software may be used, copied, modified, merged, published, distributed,
+   sublicensed, and/or sold for NON-COMMERCIAL purposes only. "Non-commercial"
+   means any use that does not primarily intend to generate revenue or
+   commercial advantage, including personal use, study, research, teaching,
+   and non-profit projects. Any commercial use (including but not limited to
+   using the Software in a product or service that is sold, licensed, or
+   operated for profit, or providing paid installation, support, or
+   integration services based on the Software) requires prior written
+   permission from the copyright holder.
+
+2. Attribution.
+   The above copyright notice, this list of conditions, and the following
+   disclaimer shall be included in all copies or substantial portions of the
+   Software.
+
+3. No Endorsement.
+   The name of the copyright holder may not be used to endorse or promote
+   products derived from this Software without specific prior written
+   permission.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -20,6 +37,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Note: third-party components under EFI/ (OpenCore, kexts, ACPI tables) and
-documents under resources/ are the works of their respective authors and are
-distributed under their own licenses.
+Note on third-party components:
+The license above applies to the original documents, scripts, configuration
+and other contents of this repository. Third-party components included under
+EFI/ (for example OpenCore, kexts, ACPI tables) and documents under
+resources/ are the works of their respective authors and remain distributed
+under their own original licenses (e.g. BSD-3-Clause, GPL, MIT); this
+repository's license does not alter those terms. Please review each upstream
+project's license before use.

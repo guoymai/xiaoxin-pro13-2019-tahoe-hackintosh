@@ -86,7 +86,7 @@
 │   ├── disable-auto-update.sh  # 关闭自动更新检查（需 root）
 │   ├── set-trackpad.sh         # 轻点来点按 + 三指拖移
 │   └── postinstall.sh          # 后置配置一键（普通用户运行，内部 sudo）
-└── LICENSE                     # 文档与脚本 MIT；EFI 内第三方组件遵循各自许可
+└── LICENSE                     # MIT-NC（MIT 非商业许可）原创内容；EFI 内第三方组件遵循各自原许可
 ```
 
 ## ⚠️ 使用前必读
@@ -129,4 +129,4 @@ bash scripts/verify-efi.sh --json
 
 ## 许可与致谢
 
-本仓库中的文档与脚本以 MIT 许可发布；`EFI/` 内 OpenCore、Lilu、VirtualSMC、WhateverGreen、AppleALC、VoodooI2C、VoodooPS2、AirportItlwm、IntelBluetoothFirmware、SimpleHDA、IntelSSTDMIC 等均为各自作者的作品，遵循原项目许可，详见 `docs/06-资源清单与致谢.md`。
+本仓库中的原创文档、脚本与配置以 **MIT Non-Commercial License（MIT-NC，仅限非商业使用）** 发布，详见 [`LICENSE`](LICENSE)；`EFI/` 内 OpenCore、Lilu、VirtualSMC、WhateverGreen、AppleALC、VoodooI2C、VoodooPS2、AirportItlwm、IntelBluetoothFirmware、SimpleHDA、IntelSSTDMIC 等均为各自作者的作品，遵循原项目许可，详见 `docs/06-资源清单与致谢.md`。

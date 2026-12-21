@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": {
     "name": "xiaoxin-pro13-2019-tahoe-hackintosh",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "repo_url": "https://github.com/guoymai/xiaoxin-pro13-2019-tahoe-hackintosh",
     "verified_on": "2026-12-22",
     "purpose": "联想小新 Pro 13 2019 (IML) 安装 macOS 26 Tahoe 的可复用 EFI、步骤手册、校验脚本与修复记录",
@@ -13,7 +13,8 @@
       "troubleshooting": "docs/04-常见问题排查.md",
       "manifest": "manifest/project.json",
       "checksums": "manifest/SHA256SUMS"
-    }
+    },
+    "license": "MIT-NC (MIT Non-Commercial License) — 原创文档/脚本/配置仅限非商业使用；EFI/resources 内第三方组件保留各自原许可"
   },
   "hardware": {
     "model": "联想小新 Pro 13 2019 (IML) 13.3\" 2560x1600",
